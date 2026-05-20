@@ -1,7 +1,7 @@
 {
   "name": "doubao-ai-agent",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "pack:netlify": "powershell -ExecutionPolicy Bypass -File scripts/pack-netlify.ps1",
