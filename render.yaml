@@ -1,0 +1,18 @@
+# Render 一键部署（推荐，WebSocket 可稳定工作）
+# 在 https://dashboard.render.com → New → Blueprint → 连接本仓库或上传本目录
+services:
+  - type: web
+    name: doubao-ai-agent
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DOUBAO_APP_ID
+        value: "5974261493"
+      - key: DOUBAO_ACCESS_KEY
+        value: "WApBcCGx23tlYAZ9rw4ikSMqqAwhYZZC"
+      - key: DOUBAO_APP_KEY
+        value: "PlgvMymc7f3tQnJ6"

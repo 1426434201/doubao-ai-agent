@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 人际交往密码提炼官</title>
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --bg-color: #F0F4F8;
+            --text-color: #333;
+            --accent-color: #F5A623;
+            --green-color: #7ED321;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 50% 0%, #ffffff 0%, #f0f4f8 100%);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            min-height: 620px;
+        }
+
+        .left-panel {
+            flex: 0 0 320px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            border-right: 1px solid #eee;
+        }
+
+        .right-panel {
+            flex: 1;
+            padding: 28px 32px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* Robot AI Avatar */
+        .ai-avatar {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .ai-avatar svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 5px 15px rgba(74, 144, 226, 0.3));
+            position: relative;
+            z-index: 2;
+        }
+
+        .listening-waves {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .status-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .status-idle { background-color: #eee; color: #666; }
+        .status-listening { background-color: #e3f2fd; color: var(--primary-color); animation: pulse 1.5s infinite; }
+        .status-speaking { background-color: #e8f5e9; color: var(--green-color); animation: bounce 1s infinite; }
+        .status-thinking { background-color: #fff3e0; color: var(--accent-color); animation: pulse 1s infinite; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(74, 144, 226, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(74, 144, 226, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 144, 226, 0); }
+        }
+
+        @keyframes wave {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+
+        .is-listening .listening-waves { animation: wave 2s infinite; }
+        .is-speaking .mouth { animation: talking 0.3s infinite alternate; }
+
+        @keyframes talking {
+            0% { transform: scaleY(1); }
+            100% { transform: scaleY(2.5); }
+        }
+
+        /* Controls */
+        .controls { display: flex; gap: 15px; margin-top: 30px; width: 100%; justify-content: center; }
+        button { padding: 12px 24px; border: none; border-radius: 50px; font-size: 1.1em; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-start { background-color: var(--primary-color); color: white; }
+        .btn-stop { background-color: #FF5252; color: white; }
+        .btn-summarize { background-color: var(--accent-color); color: white; width: 100%; padding: 15px; font-size: 1.2em; }
+
+        .topics-panel {
+            background: linear-gradient(135deg, #e8f4fd 0%, #f0f7ff 100%);
+            border: 1px solid #cfe3f7;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            font-size: 0.9em;
+            line-height: 1.55;
+        }
+        .topics-panel h3 { margin: 0 0 8px; color: var(--primary-color); font-size: 1em; }
+        .topics-panel ol { margin: 0; padding-left: 1.2em; color: #444; }
+
+        .live-keywords-panel {
+            background: #fff;
+            border: 1px dashed var(--accent-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            min-height: 56px;
+        }
+        .live-keywords-panel h3 {
+            margin: 0 0 10px;
+            font-size: 0.95em;
+            color: var(--accent-color);
+        }
+        .live-keyword-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 32px;
+            align-items: center;
+        }
+        .live-keyword-strip .hint { color: #aaa; font-size: 0.85em; }
+        .live-keyword-pill {
+            background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%);
+            color: #e65100;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95em;
+            box-shadow: 0 4px 12px rgba(245, 166, 35, 0.35);
+            animation: keywordPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes keywordPop {
+            from { transform: scale(0) rotate(-8deg); opacity: 0; }
+            to { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        /* Transcript */
+        #recordingArea { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+        .transcript-container {
+            flex: 0 0 360px;
+            height: 360px;
+            max-height: 360px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px 24px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border: 1px solid #e9ecef;
+            box-sizing: border-box;
+        }
+        .speech-bubble {
+            display: block;
+            max-width: 88%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            line-height: 1.6;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+        .bubble-ai {
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+            color: var(--primary-color);
+            background: white;
+            border: 1px solid #e3f2fd;
+        }
+        .bubble-user {
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+            background-color: #e3f2fd;
+            color: #333;
+            text-align: left;
+        }
+        .bubble-label {
+            font-size: 0.75em;
+            opacity: 0.65;
+            margin-bottom: 4px;
+            font-weight: normal;
+        }
+
+        /* Result Area */
+        .result-container {
+            display: none;
+            text-align: center;
+            flex-direction: column;
+            margin-top: 16px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #eef2f7 100%);
+            border-radius: 15px;
+            border: 1px solid #e9ecef;
+        }
+        .result-container.visible { display: flex; }
+        .strategy-wordcloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 20px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 16px;
+            padding: 20px;
+            min-height: 120px;
+        }
+        .keyword-placeholder { color: #999; font-size: 0.95em; }
+        .strategy-word {
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            animation: popIn 0.6s forwards;
+            cursor: default;
+        }
+        .strategy-word:nth-child(6n+1) { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .strategy-word:nth-child(6n+2) { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .strategy-word:nth-child(6n+3) { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .strategy-word:nth-child(6n+4) { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .strategy-word:nth-child(6n+5) { background: linear-gradient(135deg, #fa709a, #fee140); }
+        .strategy-word:nth-child(6n+6) { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+        @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .fullscreen-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: linear-gradient(160deg, #1a1a2e 0%, #16213e 45%, #0f3460 100%);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+            box-sizing: border-box;
+        }
+        .fullscreen-overlay.visible { display: flex; }
+        .fullscreen-overlay h2 {
+            color: #fff;
+            font-size: 2rem;
+            margin: 0 0 8px;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+        .fullscreen-overlay .subtitle {
+            color: rgba(255,255,255,0.75);
+            margin: 0 0 32px;
+            font-size: 1rem;
+        }
+        .fullscreen-wordcloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 28px;
+            justify-content: center;
+            align-items: center;
+            max-width: 1100px;
+            width: 100%;
+            flex: 1;
+            align-content: center;
+            padding: 20px;
+        }
+        .fullscreen-wordcloud .strategy-word {
+            font-size: 2.2em !important;
+            padding: 14px 28px;
+        }
+        .fullscreen-loading {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.2em;
+        }
+        body.cloud-mode .header,
+        body.cloud-mode .main-container { visibility: hidden; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🤖 AI 人际交往密码提炼官</h1>
+    </div>
+
+    <div class="main-container">
+        <div class="left-panel">
+            <div class="ai-avatar" id="aiAvatar">
+                <div class="listening-waves"></div>
+                <div class="listening-waves" style="animation-delay: 1s"></div>
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="100" y1="40" x2="100" y2="20" stroke="#4A90E2" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="100" cy="15" r="8" fill="#4A90E2" id="antennaLight"/>
+                    <rect x="50" y="40" width="100" height="80" rx="20" fill="#ffffff" stroke="#e0e0e0" stroke-width="2"/>
+                    <rect x="60" y="50" width="80" height="50" rx="10" fill="#2C3E50"/>
+                    <g id="eyes">
+                        <path d="M 75 75 Q 80 65 85 75" fill="none" stroke="#4A90E2" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M 115 75 Q 120 65 125 75" fill="none" stroke="#4A90E2" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+                    <!-- Mouth for speaking animation -->
+                    <rect class="mouth" x="90" y="85" width="20" height="4" rx="2" fill="#4A90E2" transform-origin="100 87" />
+                    <path d="M 60 130 L 140 130 L 150 190 L 50 190 Z" fill="#ffffff" stroke="#e0e0e0" stroke-width="2"/>
+                </svg>
+            </div>
+            
+            <div id="statusBadge" class="status-badge status-idle">点击连接豆包...</div>
+
+            <div class="controls">
+                <button id="connectBtn" class="btn-start">🔗 唤醒 AI</button>
+                <button id="summarizeBtn" class="btn-summarize" style="display:none;">🔍 寻找密码</button>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div id="recordingArea">
+                <div class="topics-panel" id="topicsPanel" style="display:none;">
+                    <h3>📋 今日讨论主题</h3>
+                    <ol>
+                        <li>面对同学的进步，我们该用什么心态对待？</li>
+                        <li>遇到不实谣言，我们该如何理性判断、妥善处理？</li>
+                        <li>和同学发生矛盾、产生误会时，怎么做才能有效化解？</li>
+                    </ol>
+                </div>
+                <div class="live-keywords-panel" id="liveKeywordsPanel" style="display:none;">
+                    <h3>🔑 实时捕捉的人际密码</h3>
+                    <div class="live-keyword-strip" id="liveKeywordStrip">
+                        <span class="hint">倾听中，关键词将在此弹出…</span>
+                    </div>
+                </div>
+                <div class="transcript-container" id="transcriptBox">
+                    <div style="text-align:center; color:#999; margin-top:100px;" id="emptyTip">
+                        点击左侧唤醒豆包AI...
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="fullscreenOverlay" class="fullscreen-overlay">
+        <h2>🎯 破解人际交往难题</h2>
+        <p class="subtitle">本次班会捕捉的人际交往密码</p>
+        <div id="fullscreenCloud" class="fullscreen-wordcloud">
+            <span class="fullscreen-loading">正在生成词云…</span>
+        </div>
+    </div>
+
+    <script>
+        /* DoubaoProtocol — 内联部署，避免 Netlify 漏传 protocol.js */
+        class DoubaoProtocol {
+            static MESSAGE_TYPES = {
+                FULL_CLIENT_REQUEST: 0b0001,
+                FULL_SERVER_RESPONSE: 0b1001,
+                AUDIO_ONLY_REQUEST: 0b0010,
+                AUDIO_ONLY_RESPONSE: 0b1011,
+                ERROR_INFORMATION: 0b1111
+            };
+            static SERIALIZATION = { RAW: 0b0000, JSON: 0b0001 };
+            static COMPRESSION = { NONE: 0b0000, GZIP: 0b0001 };
+            static strToBytes(str) { return new TextEncoder().encode(str); }
+            static bytesToStr(bytes) { return new TextDecoder().decode(bytes); }
+            static serializeMessage(messageType, specificFlags, serialization, payload, eventId = null, sessionId = null) {
+                let optionalSize = 0;
+                const hasEventId = (specificFlags & 0b0100) !== 0;
+                if (hasEventId && eventId !== null) optionalSize += 4;
+                const isSessionEvent = (eventId !== null && eventId >= 100) || (sessionId !== null);
+                let sessionIdBytes = null;
+                if (isSessionEvent && sessionId) {
+                    sessionIdBytes = this.strToBytes(sessionId);
+                    optionalSize += 4 + sessionIdBytes.length;
+                }
+                let payloadBytes = new Uint8Array(0);
+                if (payload) {
+                    if (typeof payload === 'string') payloadBytes = this.strToBytes(payload);
+                    else if (payload instanceof Uint8Array || payload instanceof ArrayBuffer) payloadBytes = new Uint8Array(payload);
+                }
+                const totalSize = 4 + optionalSize + 4 + payloadBytes.length;
+                const buffer = new ArrayBuffer(totalSize);
+                const view = new DataView(buffer);
+                let offset = 0;
+                view.setUint8(offset++, 0x11);
+                view.setUint8(offset++, (messageType << 4) | specificFlags);
+                view.setUint8(offset++, (serialization << 4) | this.COMPRESSION.NONE);
+                view.setUint8(offset++, 0x00);
+                if (hasEventId && eventId !== null) { view.setUint32(offset, eventId); offset += 4; }
+                if (isSessionEvent && sessionIdBytes) {
+                    view.setUint32(offset, sessionIdBytes.length);
+                    offset += 4;
+                    new Uint8Array(buffer, offset, sessionIdBytes.length).set(sessionIdBytes);
+                    offset += sessionIdBytes.length;
+                }
+                view.setUint32(offset, payloadBytes.length);
+                offset += 4;
+                if (payloadBytes.length > 0) new Uint8Array(buffer, offset, payloadBytes.length).set(payloadBytes);
+                return buffer;
+            }
+            static deserializeMessage(buffer) {
+                const view = new DataView(buffer);
+                let offset = 0;
+                view.getUint8(offset++);
+                const byte1 = view.getUint8(offset++);
+                const byte2 = view.getUint8(offset++);
+                view.getUint8(offset++);
+                const messageType = byte1 >> 4;
+                const specificFlags = byte1 & 0x0F;
+                const serialization = byte2 >> 4;
+                let errorCode = null;
+                if (messageType === this.MESSAGE_TYPES.ERROR_INFORMATION) {
+                    errorCode = view.getUint32(offset);
+                    offset += 4;
+                }
+                const seqFlag = specificFlags & 0b0011;
+                if (seqFlag !== 0) {
+                    view.getInt32(offset);
+                    offset += 4;
+                }
+                let eventId = null;
+                if ((specificFlags & 0b0100) !== 0) {
+                    eventId = view.getUint32(offset);
+                    offset += 4;
+                }
+                let sessionId = null;
+                const remaining = buffer.byteLength - offset;
+                if (remaining >= 4) {
+                    const next4 = view.getUint32(offset);
+                    if (remaining >= 4 + next4 + 4) {
+                        const possiblePayloadSize = view.getUint32(offset + 4 + next4);
+                        if (4 + next4 + 4 + possiblePayloadSize === remaining) {
+                            offset += 4;
+                            sessionId = this.bytesToStr(new Uint8Array(buffer, offset, next4));
+                            offset += next4;
+                        }
+                    }
+                }
+                const payloadSize = view.getUint32(offset);
+                offset += 4;
+                let payload = null;
+                if (payloadSize > 0) {
+                    const payloadBytes = new Uint8Array(buffer, offset, payloadSize);
+                    if (serialization === this.SERIALIZATION.JSON) {
+                        payload = JSON.parse(this.bytesToStr(payloadBytes));
+                    } else {
+                        payload = payloadBytes;
+                    }
+                }
+                return { messageType, eventId, sessionId, errorCode, payload };
+            }
+        }
+        window.DoubaoProtocol = DoubaoProtocol;
+
+        const AUDIO_WORKLET_CODE = `
+class PCMCaptureProcessor extends AudioWorkletProcessor {
+    constructor() { super(); this.targetSampleRate = 16000; }
+    process(inputs) {
+        const input = inputs[0];
+        if (input.length > 0) {
+            const channelData = input[0];
+            const ratio = sampleRate / this.targetSampleRate;
+            const outLen = Math.floor(channelData.length / ratio);
+            const int16Data = new Int16Array(outLen);
+            for (let i = 0; i < outLen; i++) {
+                const s = Math.max(-1, Math.min(1, channelData[Math.floor(i * ratio)]));
+                int16Data[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+            }
+            this.port.postMessage(int16Data.buffer, [int16Data.buffer]);
+        }
+        return true;
+    }
+}
+registerProcessor('pcm-capture-processor', PCMCaptureProcessor);
+`;
+
+        let audioWorkletModuleUrl = null;
+        async function loadAudioWorkletModule(ctx) {
+            if (!audioWorkletModuleUrl) {
+                const blob = new Blob([AUDIO_WORKLET_CODE], { type: 'application/javascript' });
+                audioWorkletModuleUrl = URL.createObjectURL(blob);
+            }
+            try {
+                await ctx.audioWorklet.addModule(audioWorkletModuleUrl);
+            } catch (e) {
+                const fallback = new URL('audio-processor.js', window.location.href).href;
+                await ctx.audioWorklet.addModule(fallback);
+            }
+        }
+    </script>
+    <script>
+        const connectBtn = document.getElementById('connectBtn');
+        const summarizeBtn = document.getElementById('summarizeBtn');
+        const statusBadge = document.getElementById('statusBadge');
+        const aiAvatar = document.getElementById('aiAvatar');
+        const transcriptBox = document.getElementById('transcriptBox');
+        const emptyTip = document.getElementById('emptyTip');
+        const fullscreenOverlay = document.getElementById('fullscreenOverlay');
+        const fullscreenCloud = document.getElementById('fullscreenCloud');
+        const topicsPanel = document.getElementById('topicsPanel');
+        const liveKeywordsPanel = document.getElementById('liveKeywordsPanel');
+        const liveKeywordStrip = document.getElementById('liveKeywordStrip');
+
+        const DISCUSSION_TOPICS = [
+            '面对同学的进步，我们该用什么心态对待？',
+            '遇到不实谣言，我们该如何理性判断、妥善处理？',
+            '和同学发生矛盾、产生误会时，怎么做才能有效化解？'
+        ];
+        const PASSWORD_SEEDS = [
+            '换位思考', '情绪管理', '主动沟通', '独立思考', '不嫉妒', '见贤思齐',
+            '信任', '努力', '理性', '欣赏', '沟通', '勇敢', '共情', '担当', '友善', '理解',
+            '尊重', '包容', '谦虚', '合作', '感恩', '冷静', '诚信', '倾听',
+            '赞美', '接纳', '原谅', '支持', '坦诚', '耐心', '边界', '主动',
+            '求证', '核实', '澄清', '道歉', '和解', '祝福', '榜样', '宽厚', '体谅', '克制',
+            '辨别', '不传谣', '不盲从', '守信用', '负责任', '善意', '鼓励', '喝彩'
+        ].sort((a, b) => b.length - a.length);
+
+        const PHRASE_TO_KEYWORD = [
+            [/见贤思齐|向他学习|学习榜样|不嫉妒|为他高兴|真心祝福|真诚祝福|鼓掌|喝彩|钦佩|点赞|榜样力量/, '欣赏'],
+            [/谦虚|谦逊|低调|取长补短/, '谦虚'],
+            [/一起进步|共同进步|互相促进|比学赶超/, '努力'],
+            [/理性分析|理智|冷静思考|三思|不盲从|不轻信|明辨是非|独立思考|分清真假/, '理性'],
+            [/核实|求证|查证|打听清楚|了解真相|不传谣|不信谣|谣言/, '求证'],
+            [/澄清|解释清楚|说清误会|正面回应/, '澄清'],
+            [/冷静|克制情绪|别冲动|平复/, '冷静'],
+            [/主动沟通|好好说|说清楚|坦诚交流|当面说|解释误会/, '沟通'],
+            [/道歉|说声对不起|认错|主动认错/, '道歉'],
+            [/和解|化解矛盾|重归于好|握手言和|消除误会/, '和解'],
+            [/换位思考|设身处地|站在对方|体谅|理解对方/, '共情'],
+            [/倾听|先听|听他说|听一听/, '倾听'],
+            [/信任|相信同学|守信|守信用/, '信任'],
+            [/尊重|礼貌|友善待人/, '尊重'],
+            [/包容|大度|宽宏|原谅/, '包容'],
+            [/勇敢|敢于担当|站出来/, '勇敢'],
+            [/负责任|担当|承担责任/, '担当'],
+            [/友善|善意|友好|微笑/, '友善'],
+            [/合作|互帮互助|团结/, '合作']
+        ];
+
+        /**
+         * Netlify 无法稳定提供 WebSocket 代理（/api/realtime 会 404）。
+         * 请先把 relay/ 部署到 Render，把得到的地址填到下面，例如：
+         * const EXTERNAL_WS_RELAY = 'wss://doubao-ws-relay.onrender.com';
+         */
+        const EXTERNAL_WS_RELAY = '';
+
+        async function resolveWebSocketUrl() {
+            const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            if (EXTERNAL_WS_RELAY) return EXTERNAL_WS_RELAY;
+            const sameHost = `${wsProto}//${location.host}/api/realtime`;
+            if (!/\.netlify\.app$/i.test(location.hostname)) return sameHost;
+            try {
+                const res = await fetch(`${location.origin}/api/realtime`, { method: 'GET' });
+                if (res.status === 426 || res.status === 501) return sameHost;
+            } catch (_) { /* ignore */ }
+            return null;
+        }
+
+        function showNetlifyRelayHelp() {
+            alert(
+                '当前是 Netlify 静态托管，无法连接豆包语音（/api/realtime 不存在）。\n\n' +
+                '请任选一种方式：\n' +
+                '【推荐】用 Render 部署整个项目（根目录 render.yaml），用 Render 的 https 地址访问；\n' +
+                '【或】把 relay 文件夹部署到 Render，把 wss 地址填进 index.html 的 EXTERNAL_WS_RELAY 后重新上传 Netlify。\n\n' +
+                '详见项目 NETLIFY_FIX.md'
+            );
+        }
+
+        let ws = null;
+        let captureContext = null;
+        let playbackContext = null;
+        let playbackGain = null;
+        let mediaStream = null;
+        let processorNode = null;
+        let sessionId = null;
+        let activeTtsSources = 0;
+        let isPlaying = false;
+        let isListening = false;
+        let pcmSendBuffer = new Int16Array(0);
+        let lastUserBubble = null;
+        let lastAiBubble = null;
+        let currentAiReplyId = null;
+        let nextPlayTime = 0;
+        let oggChunks = [];
+        let ttsFormatIsOgg = null;
+        let appPhase = 'idle'; // idle | discussion | closing | done
+        let fullTranscript = '';
+        let liveKeywordsSet = new Set();
+        let allowTtsPlayback = false;
+        let audioKeepaliveTimer = null;
+        let isDisconnecting = false;
+        let disconnectDone = false;
+        let keepWordCloudOnScreen = false;
+        let closingTtsTimeout = null;
+        const TTS_SAMPLE_RATE = 24000;
+        const PCM_CHUNK_SAMPLES = 320; // 16kHz × 20ms = 640 bytes
+        const PLAYBACK_GAIN = 2.8;
+
+        function toUint8(data) {
+            if (data instanceof Uint8Array) return data;
+            if (data instanceof ArrayBuffer) return new Uint8Array(data);
+            return new Uint8Array(data);
+        }
+
+        function isOggPayload(data) {
+            const u8 = toUint8(data);
+            return u8.length >= 4 && u8[0] === 0x4f && u8[1] === 0x67 && u8[2] === 0x67 && u8[3] === 0x53;
+        }
+
+        function toInt16Pcm(data) {
+            const u8 = toUint8(data);
+            return new Int16Array(u8.buffer, u8.byteOffset, u8.byteLength >> 1);
+        }
+
+        function wsSend(data) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                console.warn('WebSocket 未连接，跳过发送');
+                return false;
+            }
+            ws.send(data);
+            return true;
+        }
+
+        function scrollTranscript() {
+            transcriptBox.scrollTop = transcriptBox.scrollHeight;
+        }
+
+        function createBubble(text, isAi, label) {
+            if (emptyTip) emptyTip.style.display = 'none';
+            const div = document.createElement('div');
+            div.className = 'speech-bubble ' + (isAi ? 'bubble-ai' : 'bubble-user');
+            if (label) {
+                const tag = document.createElement('div');
+                tag.className = 'bubble-label';
+                tag.textContent = label;
+                div.appendChild(tag);
+            }
+            const body = document.createElement('div');
+            body.className = 'bubble-body';
+            body.textContent = text;
+            div.appendChild(body);
+            transcriptBox.appendChild(div);
+            scrollTranscript();
+            return div;
+        }
+
+        function setBubbleText(bubble, text) {
+            const body = bubble.querySelector('.bubble-body');
+            if (body) body.textContent = text;
+            else bubble.textContent = text;
+        }
+
+        function getBubbleText(bubble) {
+            const body = bubble?.querySelector('.bubble-body');
+            return body ? body.textContent : (bubble?.textContent || '');
+        }
+
+        function addMessage(text, isAi = true) {
+            return createBubble(text, isAi, isAi ? 'AI 提炼官' : '我');
+        }
+
+        function updateUserTranscript(text, isInterim) {
+            if (appPhase !== 'discussion') return;
+            if ((isPlaying || activeTtsSources > 0) && isInterim) return;
+            if (emptyTip) emptyTip.style.display = 'none';
+            if (!lastUserBubble) {
+                lastUserBubble = createBubble(text, false, '同学');
+            } else {
+                setBubbleText(lastUserBubble, text);
+            }
+            lastUserBubble.style.opacity = isInterim ? '0.65' : '1';
+            scanAndPopKeywords(text);
+            if (!isInterim) {
+                appendTranscript('同学', text);
+                lastUserBubble = null;
+            }
+            scrollTranscript();
+        }
+
+        function appendTranscript(role, text) {
+            if (!text?.trim()) return;
+            fullTranscript += (fullTranscript ? '\n' : '') + `${role}：${text.trim()}`;
+        }
+
+        function getStudentTranscript() {
+            if (!fullTranscript) return '';
+            return fullTranscript
+                .split('\n')
+                .filter(line => line.startsWith('同学：'))
+                .join('\n');
+        }
+
+        function scanAndPopKeywords(text, force) {
+            if (!text?.trim()) return;
+            if (!force && appPhase !== 'discussion') return;
+
+            const normalized = text.replace(/\s/g, '');
+            for (const seed of PASSWORD_SEEDS) {
+                if (normalized.includes(seed)) addLiveKeyword(seed);
+            }
+            for (const [pattern, word] of PHRASE_TO_KEYWORD) {
+                if (pattern.test(normalized)) addLiveKeyword(word);
+            }
+        }
+
+        function finalScanAllTranscript() {
+            if (!fullTranscript) return;
+            fullTranscript.split('\n').forEach(line => {
+                if (line.startsWith('同学：')) {
+                    scanAndPopKeywords(line.replace(/^同学：/, ''), true);
+                }
+            });
+        }
+
+        function showCapturedWordCloud() {
+            finalScanAllTranscript();
+            document.body.classList.add('cloud-mode');
+            fullscreenOverlay.classList.add('visible');
+            const words = [...liveKeywordsSet];
+            if (words.length === 0) {
+                fullscreenCloud.innerHTML = '<span class="fullscreen-loading">未捕捉到密码词，请确认同学发言已录入</span>';
+            } else {
+                renderStrategyWordCloud(words, fullscreenCloud);
+            }
+        }
+
+        function addLiveKeyword(word) {
+            const w = word?.trim();
+            if (!w || liveKeywordsSet.has(w)) return;
+            liveKeywordsSet.add(w);
+
+            const hint = liveKeywordStrip.querySelector('.hint');
+            if (hint) hint.remove();
+
+            const pill = document.createElement('span');
+            pill.className = 'live-keyword-pill';
+            pill.textContent = w;
+            liveKeywordStrip.appendChild(pill);
+        }
+
+        function updateAiTranscript(content, replyId) {
+            if (!content || appPhase === 'discussion' || appPhase === 'closing' || appPhase === 'done') return;
+
+            if (emptyTip) emptyTip.style.display = 'none';
+            const isNewReply = replyId && replyId !== currentAiReplyId;
+            if (!lastAiBubble || isNewReply) {
+                currentAiReplyId = replyId || currentAiReplyId;
+                lastAiBubble = createBubble(content, true, 'AI 提炼官');
+            } else {
+                const prev = getBubbleText(lastAiBubble);
+                if (content.startsWith(prev) || prev.startsWith(content)) {
+                    setBubbleText(lastAiBubble, content.length >= prev.length ? content : prev);
+                } else {
+                    setBubbleText(lastAiBubble, prev + content);
+                }
+            }
+            scrollTranscript();
+        }
+
+        function finalizeAiReply() {
+            lastAiBubble = null;
+            currentAiReplyId = null;
+        }
+
+        function canSendMic() {
+            return appPhase === 'discussion' && isListening && sessionId
+                && !isPlaying && activeTtsSources === 0;
+        }
+
+        function sendSilencePacket() {
+            if (!sessionId || !ws || ws.readyState !== WebSocket.OPEN) return;
+            const packet = new Int16Array(PCM_CHUNK_SAMPLES);
+            wsSend(DoubaoProtocol.serializeMessage(
+                DoubaoProtocol.MESSAGE_TYPES.AUDIO_ONLY_REQUEST,
+                0b0100,
+                DoubaoProtocol.SERIALIZATION.RAW,
+                packet.buffer,
+                200,
+                sessionId
+            ));
+        }
+
+        function startAudioKeepalive() {
+            stopAudioKeepalive();
+            audioKeepaliveTimer = setInterval(() => {
+                if (appPhase !== 'discussion' && appPhase !== 'done') return;
+                if (canSendMic()) return;
+                sendSilencePacket();
+            }, 20);
+        }
+
+        function stopAudioKeepalive() {
+            if (audioKeepaliveTimer) {
+                clearInterval(audioKeepaliveTimer);
+                audioKeepaliveTimer = null;
+            }
+        }
+
+        function setMicListening(on) {
+            isListening = on && appPhase === 'discussion';
+            if (!isListening) pcmSendBuffer = new Int16Array(0);
+        }
+
+        function extractKeywords(text) {
+            if (!text) return [];
+            const patterns = [
+                /【行动策略】\s*([^\n【]+)/,
+                /【关键词】\s*([^\n【]+)/,
+                /(?:行动策略|核心密码|关键词)[：:]\s*([^\n。]+)/
+            ];
+            for (const re of patterns) {
+                const m = text.match(re);
+                if (m) {
+                    return m[1].split(/[、,，;；\s]+/).map(s => s.trim()).filter(s => s.length >= 2 && s.length <= 8);
+                }
+            }
+            const quoted = [...text.matchAll(/[「『"]([^」』"]{2,6})[」』"]/g)].map(m => m[1]);
+            if (quoted.length >= 2) return quoted.slice(0, 12);
+            const candidates = [...text.matchAll(/[\u4e00-\u9fa5]{2,4}/g)].map(m => m[0]);
+            const stop = new Set(['大家', '我们', '可以', '进行', '一下', '这个', '那个', '就是', '然后', '因为', '所以', '如果', '已经', '不是', '什么', '怎么', '他们', '她们', '你们', '发言', '总结', '提炼', '同学', '校园', '人际', '交往', '密码', '温柔', '语气', '老师', '主题', '讨论', '面对', '遇到', '产生', '应该', '需要', '怎么', '如何', '静默', '任务']);
+            const uniq = [];
+            for (const w of candidates) {
+                if (!stop.has(w) && !uniq.includes(w)) uniq.push(w);
+            }
+            return uniq;
+        }
+
+        function renderStrategyWordCloud(words, targetEl) {
+            const container = targetEl || fullscreenCloud;
+            container.innerHTML = '';
+            const list = words || [];
+            if (!list.length) {
+                const span = document.createElement('span');
+                span.className = 'fullscreen-loading';
+                span.textContent = '未能生成词云，请检查同学是否有发言';
+                container.appendChild(span);
+                return;
+            }
+            const sizes = ['2.4em', '2em', '1.75em', '1.55em', '1.4em', '1.25em', '1.15em'];
+            list.forEach((word, index) => {
+                const el = document.createElement('span');
+                el.className = 'strategy-word';
+                el.textContent = word;
+                el.style.fontSize = sizes[index % sizes.length];
+                el.style.animationDelay = `${index * 0.08}s`;
+                el.style.transform = `rotate(${((index % 7) - 3) * 2}deg)`;
+                container.appendChild(el);
+            });
+        }
+
+        function clearClosingTtsTimeout() {
+            if (closingTtsTimeout) {
+                clearTimeout(closingTtsTimeout);
+                closingTtsTimeout = null;
+            }
+        }
+
+        /** 点击「寻找密码」：豆包 TTS 只说「词云如图所示」，播完后断连，词云保持全屏 */
+        function startClosingSequence() {
+            clearClosingTtsTimeout();
+            keepWordCloudOnScreen = true;
+            appPhase = 'closing';
+            setMicListening(false);
+            stopAudioKeepalive();
+            summarizeBtn.style.display = 'none';
+            statusBadge.innerText = '正在展示密码词云…';
+
+            showCapturedWordCloud();
+            resetTtsPlayback();
+            allowTtsPlayback = true;
+            updateStatus('speaking');
+
+            const closingText = '词云如图所示';
+            wsSend(DoubaoProtocol.serializeMessage(
+                DoubaoProtocol.MESSAGE_TYPES.FULL_CLIENT_REQUEST,
+                0b0100,
+                DoubaoProtocol.SERIALIZATION.JSON,
+                JSON.stringify({ content: closingText }),
+                300,
+                sessionId
+            ));
+
+            closingTtsTimeout = setTimeout(() => {
+                if (appPhase === 'closing') onClosingTtsFinished();
+            }, 12000);
+        }
+
+        function onClosingTtsFinished() {
+            if (appPhase !== 'closing' || disconnectDone) return;
+            clearClosingTtsTimeout();
+            allowTtsPlayback = false;
+            appPhase = 'done';
+            statusBadge.innerText = '✅ 密码已破解';
+            isDisconnecting = true;
+            disconnectAi();
+        }
+
+        function disconnectAi() {
+            if (disconnectDone) return;
+            disconnectDone = true;
+            allowTtsPlayback = false;
+            stopAudioKeepalive();
+            resetTtsPlayback();
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(t => t.stop());
+                mediaStream = null;
+            }
+
+            const closeSocket = () => {
+                if (ws) {
+                    try { ws.close(); } catch (e) { /* ignore */ }
+                    ws = null;
+                }
+                sessionId = null;
+                isDisconnecting = false;
+                if (keepWordCloudOnScreen) {
+                    appPhase = 'done';
+                    connectBtn.style.display = 'none';
+                    connectBtn.disabled = false;
+                    updateStatus('idle');
+                    statusBadge.innerText = '✅ 密码已破解 · 词云展示中';
+                } else {
+                    appPhase = 'idle';
+                    connectBtn.style.display = 'block';
+                    connectBtn.disabled = false;
+                    statusBadge.innerText = '会话已结束';
+                    updateStatus('idle');
+                }
+            };
+
+            if (ws && ws.readyState === WebSocket.OPEN && sessionId) {
+                wsSend(DoubaoProtocol.serializeMessage(
+                    DoubaoProtocol.MESSAGE_TYPES.FULL_CLIENT_REQUEST,
+                    0b0100,
+                    DoubaoProtocol.SERIALIZATION.JSON,
+                    '{}',
+                    102,
+                    sessionId
+                ));
+                setTimeout(() => {
+                    wsSend(DoubaoProtocol.serializeMessage(
+                        DoubaoProtocol.MESSAGE_TYPES.FULL_CLIENT_REQUEST,
+                        0b0100,
+                        DoubaoProtocol.SERIALIZATION.JSON,
+                        '{}',
+                        2
+                    ));
+                    setTimeout(closeSocket, 300);
+                }, 200);
+            } else {
+                closeSocket();
+            }
+        }
+
+        function updateStatus(status) {
+            aiAvatar.className = 'ai-avatar';
+            statusBadge.className = 'status-badge';
+            
+            if (status === 'listening') {
+                aiAvatar.classList.add('is-listening');
+                statusBadge.classList.add('status-listening');
+                statusBadge.innerText = '👂 全程倾听中 · 实时捕捉密码…';
+            } else if (status === 'speaking') {
+                aiAvatar.classList.add('is-speaking');
+                statusBadge.classList.add('status-speaking');
+                statusBadge.innerText = '🗣️ AI 正在说话...';
+            } else if (status === 'thinking') {
+                statusBadge.classList.add('status-thinking');
+                statusBadge.innerText = '🧠 正在思考提炼...';
+            } else {
+                statusBadge.classList.add('status-idle');
+                statusBadge.innerText = '空闲中';
+            }
+        }
+
+        async function initPlayback() {
+            playbackContext = new (window.AudioContext || window.webkitAudioContext)({
+                sampleRate: TTS_SAMPLE_RATE
+            });
+            playbackGain = playbackContext.createGain();
+            playbackGain.gain.value = PLAYBACK_GAIN;
+            playbackGain.connect(playbackContext.destination);
+            if (playbackContext.state === 'suspended') {
+                await playbackContext.resume();
+            }
+            nextPlayTime = 0;
+        }
+
+        // 麦克风采集（16kHz）与 TTS 播放（24kHz）分离，避免变速变调
+        async function initAudio() {
+            await initPlayback();
+
+            captureContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+            await loadAudioWorkletModule(captureContext);
+
+            mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const source = captureContext.createMediaStreamSource(mediaStream);
+            processorNode = new AudioWorkletNode(captureContext, 'pcm-capture-processor');
+
+            processorNode.port.onmessage = (e) => {
+                if (!canSendMic()) return;
+                const chunk = new Int16Array(e.data);
+                const merged = new Int16Array(pcmSendBuffer.length + chunk.length);
+                merged.set(pcmSendBuffer);
+                merged.set(chunk, pcmSendBuffer.length);
+                pcmSendBuffer = merged;
+
+                while (pcmSendBuffer.length >= PCM_CHUNK_SAMPLES) {
+                    const packet = pcmSendBuffer.slice(0, PCM_CHUNK_SAMPLES);
+                    pcmSendBuffer = pcmSendBuffer.slice(PCM_CHUNK_SAMPLES);
+                    const msg = DoubaoProtocol.serializeMessage(
+                        DoubaoProtocol.MESSAGE_TYPES.AUDIO_ONLY_REQUEST,
+                        0b0100,
+                        DoubaoProtocol.SERIALIZATION.RAW,
+                        packet.buffer,
+                        200,
+                        sessionId
+                    );
+                    wsSend(msg);
+                }
+            };
+
+            source.connect(processorNode);
+        }
+
+        function resetTtsPlayback() {
+            oggChunks = [];
+            ttsFormatIsOgg = null;
+            nextPlayTime = 0;
+            activeTtsSources = 0;
+            isPlaying = false;
+        }
+
+        function playOggBlob() {
+            if (oggChunks.length === 0) {
+                isPlaying = false;
+                finishTtsIfIdle();
+                return;
+            }
+            const totalLen = oggChunks.reduce((n, c) => n + c.length, 0);
+            const merged = new Uint8Array(totalLen);
+            let offset = 0;
+            for (const chunk of oggChunks) {
+                merged.set(chunk, offset);
+                offset += chunk.length;
+            }
+            oggChunks = [];
+
+            const url = URL.createObjectURL(new Blob([merged], { type: 'audio/ogg' }));
+            const audio = new Audio(url);
+            audio.volume = 1;
+            onAiSpeechStart();
+            isPlaying = true;
+            audio.onended = () => {
+                URL.revokeObjectURL(url);
+                isPlaying = false;
+                finishTtsIfIdle();
+            };
+            audio.onerror = () => {
+                URL.revokeObjectURL(url);
+                isPlaying = false;
+                finishTtsIfIdle();
+            };
+            audio.play().catch((err) => console.error('Ogg 播放失败', err));
+        }
+
+        function onAiSpeechStart() {
+            setMicListening(false);
+            updateStatus('speaking');
+        }
+
+        function finishTtsIfIdle() {
+            if (activeTtsSources > 0 || isPlaying) return;
+            if (appPhase === 'discussion') {
+                allowTtsPlayback = false;
+                setMicListening(true);
+                updateStatus('listening');
+            } else if (appPhase === 'closing') {
+                onClosingTtsFinished();
+            } else if (appPhase === 'done') {
+                updateStatus('idle');
+                if (!keepWordCloudOnScreen) {
+                    statusBadge.innerText = '✅ 密码已破解 · 倾听已关闭';
+                }
+                allowTtsPlayback = false;
+            } else {
+                updateStatus('idle');
+            }
+
+            if (appPhase === 'discussion' && !allowTtsPlayback) {
+                allowTtsPlayback = false;
+            }
+
+        }
+
+        function schedulePcmChunk(pcmData) {
+            const int16Array = toInt16Pcm(pcmData);
+            if (int16Array.length === 0) return;
+
+            const float32Array = new Float32Array(int16Array.length);
+            for (let i = 0; i < int16Array.length; i++) {
+                float32Array[i] = Math.max(-1, Math.min(1, int16Array[i] / 32768));
+            }
+
+            const buffer = playbackContext.createBuffer(1, float32Array.length, TTS_SAMPLE_RATE);
+            buffer.getChannelData(0).set(float32Array);
+
+            const source = playbackContext.createBufferSource();
+            source.buffer = buffer;
+            source.connect(playbackGain);
+
+            if (nextPlayTime < playbackContext.currentTime) {
+                nextPlayTime = playbackContext.currentTime;
+            }
+            const startAt = nextPlayTime;
+            nextPlayTime += buffer.duration;
+
+            activeTtsSources++;
+            onAiSpeechStart();
+
+            source.onended = () => {
+                activeTtsSources--;
+                if (activeTtsSources === 0) {
+                    isPlaying = false;
+                    finishTtsIfIdle();
+                }
+            };
+
+            source.start(startAt);
+        }
+
+        function enqueueTtsAudio(payload) {
+            if (isDisconnecting) return;
+            const mayPlay = appPhase === 'closing' || (allowTtsPlayback && appPhase === 'discussion');
+            if (!mayPlay) return;
+
+            if (ttsFormatIsOgg === null) {
+                ttsFormatIsOgg = isOggPayload(payload);
+                if (ttsFormatIsOgg) {
+                    console.log('检测到 Ogg/Opus 音频，使用浏览器解码播放');
+                }
+            }
+
+            if (ttsFormatIsOgg) {
+                oggChunks.push(toUint8(payload));
+                return;
+            }
+
+            isPlaying = true;
+            onAiSpeechStart();
+            schedulePcmChunk(payload);
+        }
+
+        connectBtn.addEventListener('click', async () => {
+            connectBtn.disabled = true;
+            statusBadge.innerText = '正在连接...';
+            
+            try {
+                await initAudio();
+            } catch (err) {
+                console.error("Audio initialization error:", err);
+                const hint = location.protocol === 'https:'
+                    ? '请允许浏览器使用麦克风，并刷新页面重试。'
+                    : '请使用 https 或 http://localhost:3000 访问，并允许麦克风权限。';
+                alert('无法初始化麦克风音频！\n原因：' + (err.message || '未知错误') + '\n\n' + hint);
+                connectBtn.disabled = false;
+                return;
+            }
+
+            const wsUrl = await resolveWebSocketUrl();
+            if (!wsUrl) {
+                showNetlifyRelayHelp();
+                connectBtn.disabled = false;
+                statusBadge.innerText = '需要配置 WebSocket 中继';
+                updateStatus('idle');
+                return;
+            }
+            ws = new WebSocket(wsUrl);
+            ws.binaryType = 'arraybuffer';
+
+            ws.onopen = () => {
+                wsSend(DoubaoProtocol.serializeMessage(
+                    DoubaoProtocol.MESSAGE_TYPES.FULL_CLIENT_REQUEST,
+                    0b0100,
+                    DoubaoProtocol.SERIALIZATION.JSON,
+                    "{}",
+                    1
+                ));
+            };
+
+            ws.onclose = (e) => {
+                console.warn('WebSocket 已关闭', e.code, e.reason);
+                setMicListening(false);
+                stopAudioKeepalive();
+                allowTtsPlayback = false;
+                const preserveCloud = keepWordCloudOnScreen;
+                if (preserveCloud) {
+                    appPhase = 'done';
+                    connectBtn.style.display = 'none';
+                    connectBtn.disabled = false;
+                    summarizeBtn.style.display = 'none';
+                    statusBadge.innerText = '✅ 密码已破解 · 词云展示中';
+                    updateStatus('idle');
+                } else {
+                    appPhase = 'idle';
+                    document.body.classList.remove('cloud-mode');
+                    fullscreenOverlay.classList.remove('visible');
+                    connectBtn.disabled = false;
+                    connectBtn.style.display = 'block';
+                    summarizeBtn.style.display = 'none';
+                    summarizeBtn.disabled = false;
+                    topicsPanel.style.display = 'none';
+                    liveKeywordsPanel.style.display = 'none';
+                    updateStatus('idle');
+                    statusBadge.innerText = '连接已断开，请重新唤醒';
+                }
+            };
+
+            ws.onmessage = (event) => {
+                if (isDisconnecting) return;
+
+                const msg = DoubaoProtocol.deserializeMessage(event.data);
+                console.log('Received Message:', msg);
+
+                // 结束阶段：只接收结束语 TTS，忽略 ASR / 模型额外回复
+                if (appPhase === 'closing' || appPhase === 'done') {
+                    if (msg.messageType === DoubaoProtocol.MESSAGE_TYPES.FULL_SERVER_RESPONSE && msg.eventId === 359) {
+                        if (oggChunks.length > 0 && !isPlaying) {
+                            playOggBlob();
+                        } else if (!isPlaying && activeTtsSources === 0) {
+                            onClosingTtsFinished();
+                        }
+                    } else if (msg.messageType === DoubaoProtocol.MESSAGE_TYPES.AUDIO_ONLY_RESPONSE && msg.payload?.byteLength > 0) {
+                        enqueueTtsAudio(msg.payload);
+                    }
+                    return;
+                }
+                
+                // Server Event Handling
+                if (msg.messageType === DoubaoProtocol.MESSAGE_TYPES.ERROR_INFORMATION) {
+                    const errStr = msg.payload?.error || JSON.stringify(msg.payload || {});
+                    console.error('Server returned Error:', msg);
+                    if (!errStr.includes('52000042')) {
+                        alert('服务端报错：\n' + errStr);
+                    }
+                    return;
+                }
+                
+                if (msg.messageType === DoubaoProtocol.MESSAGE_TYPES.FULL_SERVER_RESPONSE) {
+                    if (msg.eventId === 50) { // ConnectionStarted
+                        console.log('Connection Started');
+                        // Generate a random UUID for Session ID
+                        sessionId = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15);
+                        
+                        // 2. Send StartSession
+                        const sessionConfig = {
+                            tts: {
+                                speaker: "zh_female_vv_jupiter_bigtts",
+                                audio_config: {
+                                    channel: 1,
+                                    format: "pcm_s16le",
+                                    sample_rate: TTS_SAMPLE_RATE,
+                                    speech_rate: 30,
+                                    loudness_rate: 50
+                                }
+                            },
+                            asr: { extra: {} },
+                            dialog: {
+                                bot_name: "密码提炼官",
+                                system_role: "你是班会「人际交往密码提炼官」。讨论期间你只倾听，绝对不要主动说话、点评或总结。仅在自我介绍时说话。老师点击「寻找密码」后，系统会单独播报「词云如图所示」，你绝对不要再生成任何语音或文字回复。",
+                                extra: { model: "1.2.1.1", input_mod: "keep_alive" }
+                            }
+                        };
+                        wsSend(DoubaoProtocol.serializeMessage(
+                            DoubaoProtocol.MESSAGE_TYPES.FULL_CLIENT_REQUEST,
+                            0b0100,
+                            DoubaoProtocol.SERIALIZATION.JSON,
+                            JSON.stringify(sessionConfig),
+                            100, // StartSession Event ID
+                            sessionId
+                        ));
+                    } else if (msg.eventId === 150) { // SessionStarted
+                        console.log('Session Started');
+                        sessionId = msg.sessionId;
+                        
+                        connectBtn.style.display = 'none';
+                        summarizeBtn.style.display = 'block';
+                        topicsPanel.style.display = 'block';
+                        liveKeywordsPanel.style.display = 'block';
+                        liveKeywordStrip.innerHTML = '<span class="hint">倾听中，关键词将在此弹出…</span>';
+                        liveKeywordsSet = new Set();
+                        fullTranscript = '';
+                        isDisconnecting = false;
+                        disconnectDone = false;
+                        keepWordCloudOnScreen = false;
+                        clearClosingTtsTimeout();
+                        document.body.classList.remove('cloud-mode');
+                        fullscreenOverlay.classList.remove('visible');
+
+                        const helloText = "大家好！我是人际交往密码提炼官。我会全程倾听大家的发言，并实时捕捉人际交往密码。请同学们开始分享吧！";
+                        lastAiBubble = createBubble(helloText, true, 'AI 提炼官');
+                        currentAiReplyId = 'hello';
+                        appendTranscript('AI', helloText);
+                        allowTtsPlayback = true;
+                        wsSend(DoubaoProtocol.serializeMessage(
+                            DoubaoProtocol.MESSAGE_TYPES.FULL_CLIENT_REQUEST,
+                            0b0100,
+                            DoubaoProtocol.SERIALIZATION.JSON,
+                            JSON.stringify({ content: helloText }),
+                            300,
+                            sessionId
+                        ));
+
+                        appPhase = 'discussion';
+                        resetTtsPlayback();
+                        setMicListening(false);
+                        pcmSendBuffer = new Int16Array(0);
+                        startAudioKeepalive();
+                        updateStatus('speaking');
+
+                    } else if (msg.eventId === 359) {
+                        if (oggChunks.length > 0 && !isPlaying) {
+                            playOggBlob();
+                        } else {
+                            finishTtsIfIdle();
+                        }
+                    } else if (msg.eventId === 451) {
+                        if (msg.payload?.results?.length > 0) {
+                            const { text, is_interim: isInterim } = msg.payload.results[0];
+                            if (text && text.trim().length > 0) {
+                                updateUserTranscript(text.trim(), !!isInterim);
+                            }
+                        }
+                    } else if (msg.eventId === 459) {
+                        const lastText = lastUserBubble ? getBubbleText(lastUserBubble) : '';
+                        if (lastText) scanAndPopKeywords(lastText, true);
+                        lastUserBubble = null;
+                    } else if (msg.eventId === 550) {
+                        if (msg.payload?.content) {
+                            updateAiTranscript(msg.payload.content, msg.payload.reply_id);
+                        }
+                    } else if (msg.eventId === 559) {
+                        finalizeAiReply();
+                    } else if (msg.eventId === 599) {
+                        console.error('对话错误:', msg.payload);
+                        if (msg.payload?.message) {
+                            alert('对话出错：' + msg.payload.message);
+                        }
+                    }
+                } else if (msg.messageType === DoubaoProtocol.MESSAGE_TYPES.AUDIO_ONLY_RESPONSE) {
+                    if (msg.payload?.byteLength > 0) {
+                        enqueueTtsAudio(msg.payload);
+                    }
+                }
+            };
+
+            ws.onerror = (err) => console.error('WS Error:', err);
+        });
+
+        summarizeBtn.addEventListener('click', () => {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                alert('连接已断开，请先点击「唤醒 AI」重新连接。');
+                return;
+            }
+            if (!sessionId) {
+                alert('会话尚未就绪，请稍候再试。');
+                return;
+            }
+
+            startClosingSequence();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Netlify 部署配置 — 拖拽 zip 根目录或连接 Git 仓库均可
+[build]
+  publish = "public"
+  command = "echo Static site, no build step"
+
+# Edge Function：/api/realtime → 豆包 WebSocket 代理
+[[edge_functions]]
+  path = "/api/realtime"
+  function = "realtime"

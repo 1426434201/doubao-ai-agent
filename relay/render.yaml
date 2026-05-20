@@ -1,0 +1,16 @@
+# 仅 WebSocket 中继 — 配合 Netlify 静态站使用
+services:
+  - type: web
+    name: doubao-ws-relay
+    runtime: node
+    plan: free
+    rootDir: relay
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: DOUBAO_APP_ID
+        value: "5974261493"
+      - key: DOUBAO_ACCESS_KEY
+        value: "WApBcCGx23tlYAZ9rw4ikSMqqAwhYZZC"
+      - key: DOUBAO_APP_KEY
+        value: "PlgvMymc7f3tQnJ6"

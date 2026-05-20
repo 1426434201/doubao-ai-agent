@@ -1,0 +1,19 @@
+{
+  "name": "doubao-ai-agent",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "pack:netlify": "powershell -ExecutionPolicy Bypass -File scripts/pack-netlify.ps1",
+    "pack:render": "powershell -ExecutionPolicy Bypass -File scripts/pack-render.ps1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "type": "module",
+  "dependencies": {
+    "express": "^5.2.1",
+    "http-proxy-middleware": "^4.0.0"
+  }
+}

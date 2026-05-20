@@ -1,0 +1,7 @@
+# 若你只上传了 public 文件夹到 Netlify，靠本文件启用 Edge WebSocket 代理
+[build]
+  publish = "."
+
+[[edge_functions]]
+  path = "/api/realtime"
+  function = "realtime"
